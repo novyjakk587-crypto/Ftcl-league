@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>FTCL · Футбольная Лига</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg: #f0f4f8; --surface: #ffffff; --primary: #0f172a;
+      --primary-light: #1e293b; --accent: #3b82f6; --accent-hover: #2563eb;
+      --text: #1e293b; --text-secondary: #475569; --border: #e2e8f0;
+      --border-light: #f1f5f9; --danger: #ef4444; --success: #10b981;
+      --warning: #f59e0b; --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 4px 6px rgba(0,0,0,0.03), 0 10px 30px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 40px rgba(0,0,0,0.08);
+      --radius: 1rem; --radius-sm: 0.6rem;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; min-height: 100vh; padding: 1rem;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; }
+
+    .header {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 1rem 1.5rem; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+    }
+    .logo-area { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-icon {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white; width: 2.8rem; height: 2.8rem;
+      border-radius: 0.9rem; display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 1.3rem;
+    }
+    .logo-text { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; color: var(--primary); }
+    .logo-text span { font-weight: 400; color: var(--text-secondary); }
+    .user-section { display: flex; align-items: center; gap: 1rem; }
+    .user-badge {
+      display: flex; align-items: center; gap: 0.6rem;
+      background: var(--border-light); padding: 0.5rem 1rem;
+      border-radius: 2rem; font-size: 0.9rem; font-weight: 500;
+    }
+    .user-avatar {
+      width: 2rem; height: 2rem; border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white; display: flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 0.8rem;
+    }
+    .role-badge {
+      padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.7rem;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .role-admin { background: #dbeafe; color: #1e40af; }
+    .role-guest { background: #f1f5f9; color: #64748b; }
+
+    .btn {
+      padding: 0.6rem 1.2rem; border-radius: 2rem; font-weight: 500;
+      font-size: 0.9rem; cursor: pointer; transition: var(--transition);
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      border: none; white-space: nowrap; font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: white; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--border-light); }
+    .btn-danger { background: transparent; border: 1.5px solid #fecaca; color: var(--danger); }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-warning { background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e; }
+    .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+    .btn-xs { padding: 0.25rem 0.6rem; font-size: 0.75rem; border-radius: 1.5rem; }
+
+    .tabs-nav {
+      display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+      background: var(--surface); padding: 0.4rem; border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 0.6rem 1.2rem; border-radius: 0.8rem; font-weight: 500;
+      font-size: 0.9rem; background: transparent; border: none;
+      cursor: pointer; transition: var(--transition);
+      color: var(--text-secondary); white-space: nowrap; font-family: inherit;
+    }
+    .tab-btn.active { background: var(--primary); color: white; }
+    .tab-btn:hover:not(.active) { background: var(--border-light); }
+
+    .panel { display: none; animation: fadeSlide 0.25s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .section-header h2 { font-size: 1.4rem; font-weight: 600; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 1.3rem;
+      box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+    .card:hover { box-shadow: var(--shadow); }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+    .card h3 { font-size: 1.1rem; font-weight: 600; }
+    .card p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.3rem; }
+    .card-actions { display: flex; gap: 0.4rem; margin-top: 1rem; flex-wrap: wrap; }
+
+    .table-wrap {
+      overflow-x: auto; background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 700px; }
+    th {
+      text-align: left; padding: 0.9rem 1rem; background: var(--border-light);
+      font-weight: 600; color: var(--text); font-size: 0.8rem;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border-light); }
+    tr:hover td { background: #fafbfc; }
+
+    .badge {
+      background: var(--border-light); padding: 0.2rem 0.7rem;
+      border-radius: 2rem; font-size: 0.8rem; font-weight: 500; display: inline-block;
+    }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-yellow { background: #fef3c7; color: #92400e; }
+    .badge-gold { background: #fef3c7; color: #92400e; font-weight: 700; }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,0.5); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 1rem;
+    }
+    .modal {
+      background: var(--surface); padding: 2rem; border-radius: var(--radius);
+      width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      box-shadow: var(--shadow-lg); animation: fadeSlide 0.2s ease;
+    }
+    .modal h3 { margin-bottom: 1.2rem; font-size: 1.2rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.3rem; color: var(--text); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.7rem 0.9rem; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-size: 0.9rem; background: #fafbfc;
+      transition: var(--transition); font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--accent); background: white;
+    }
+    .form-row { display: flex; gap: 1rem; }
+    .form-row .form-group { flex: 1; }
+    .form-actions { display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+    .hidden { display: none !important; }
+    .empty-state { text-align: center; padding: 3rem; color: var(--text-secondary); background: var(--surface); border-radius: var(--radius); }
+
+    .club-logo-img { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--border-light); }
+    .club-logo-placeholder {
+      width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    }
+    .player-photo {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--border-light);
+    }
+    .player-photo-placeholder {
+      width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+
+    .top-item {
+      display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 1rem;
+      background: var(--surface); border-radius: var(--radius-sm);
+      margin-bottom: 0.5rem; border: 1px solid var(--border);
+    }
+    .top-rank { font-weight: 700; font-size: 1.1rem; color: var(--accent); min-width: 30px; text-align: center; }
+    .top-rank.gold { color: #f59e0b; }
+    .top-rank.silver { color: #94a3b8; }
+    .top-rank.bronze { color: #cd7f32; }
+
+    .auth-container { min-height: 80vh; display: flex; align-items: center; justify-content: center; }
+    .auth-card {
+      background: var(--surface); padding: 2.5rem; border-radius: 1.5rem;
+      box-shadow: var(--shadow-lg); width: 100%; max-width: 420px; text-align: center;
+    }
+    .error-message { color: var(--danger); font-size: 0.85rem; margin-top: 0.5rem; display: none; }
+
+    .stat-edit-section {
+      background: var(--border-light); padding: 1rem; border-radius: var(--radius-sm); margin: 1rem 0;
+    }
+    .stat-edit-section h4 { margin-bottom: 0.8rem; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <div id="app" class="container">
+    <div id="authScreen" class="auth-container">
+      <div class="auth-card">
+        <div class="logo-icon" style="margin:0 auto 1rem; width:3.5rem; height:3.5rem; font-size:1.6rem;">FT</div>
+        <h2>FTCL Лига</h2>
+        <p>Войдите или зарегистрируйтесь</p>
+        <div class="form-group"><label>Имя пользователя</label><input type="text" id="authUsername" placeholder="Введите имя" autocomplete="off"></div>
+        <div class="form-group"><label>Пароль</label><input type="password" id="authPassword" placeholder="••••••••"></div>
+        <div class="error-message" id="authError"></div>
+        <button class="btn btn-primary" id="authLoginBtn" style="width:100%; justify-content:center; margin-top:0.5rem;">🔐 Войти</button>
+        <button class="btn btn-outline" id="authRegisterBtn" style="width:100%; margin-top:0.5rem; justify-content:center;">✨ Зарегистрироваться</button>
+        <p style="margin-top:1rem; font-size:0.8rem; color:#94a3b8;">admin / admin123</p>
+      </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+      <div class="header">
+        <div class="logo-area"><div class="logo-icon">FT</div><div class="logo-text">FTCL <span>Лига</span></div></div>
+        <div class="user-section">
+          <div class="user-badge"><div class="user-avatar" id="headerAvatar">?</div><span id="headerUsername">Гость</span><span class="role-badge role-guest" id="roleBadge">Гость</span></div>
+          <button class="btn btn-outline btn-sm" id="logoutBtn">🚪 Выйти</button>
+        </div>
+      </div>
+
+      <div class="tabs-nav" id="tabsNav">
+        <button class="tab-btn active" data-tab="competitions">🏆 Чемпионаты</button>
+        <button class="tab-btn" data-tab="clubs">⚽ Клубы</button>
+        <button class="tab-btn" data-tab="players">👤 Игроки</button>
+        <button class="tab-btn" data-tab="matches">📊 Матчи</button>
+        <button class="tab-btn" data-tab="tops">🏅 Топы</button>
+        <button class="tab-btn" data-tab="transfers">🔄 Трансферы</button>
+        <button class="tab-btn" data-tab="schedule">📅 Расписание</button>
+        <button class="tab-btn" data-tab="admins">⚙️ Управление</button>
+      </div>
+
+      <div id="competitions" class="panel active"></div>
+      <div id="clubs" class="panel"></div>
+      <div id="players" class="panel"></div>
+      <div id="matches" class="panel"></div>
+      <div id="tops" class="panel"></div>
+      <div id="transfers" class="panel"></div>
+      <div id="schedule" class="panel"></div>
+      <div id="admins" class="panel"></div>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden"><div class="modal" id="modalContent"></div></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const STORAGE_DATA = 'FTCL_V5';
+      const STORAGE_USERS = 'FTCL_USERS_V5';
+      const STORAGE_SESSION = 'FTCL_SESSION_V5';
+
+      const flags = {
+        'Шотландия': '🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Англия': '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'Россия': '🇷🇺', 'Франция': '🇫🇷',
+        'Сербия': '🇷🇸', 'Чехия': '🇨🇿', 'США': '🇺🇸', 'Португалия': '🇵🇹',
+        'Канада': '🇨🇦', 'Германия': '🇩🇪', 'Азербайджан': '🇦🇿', 'Казахстан': '🇰🇿',
+        'Норвегия': '🇳🇴', 'Италия': '🇮🇹'
+      };
+
+      const presetClubs = [
+        { name: 'Панкек', city: 'Шотландия', stadium: 'Панкек Парк', logo: '🏴󠁧󠁢󠁳󠁣󠁴󠁿⚡' },
+        { name: 'Неонстарс', city: 'Англия', stadium: 'Неон Арена', logo: '🏴󠁧󠁢󠁥󠁮󠁧󠁿💫' },
+        { name: 'Тяп', city: 'Россия', stadium: 'Тяп Арена', logo: '🇷🇺🔨' },
+        { name: 'Рент', city: 'Франция', stadium: 'Рент Стадиум', logo: '🇫🇷💎' },
+        { name: 'Энергия', city: 'Сербия', stadium: 'Энергия Стэдиум', logo: '🇷🇸⚡' },
+        { name: 'Карловы Вары', city: 'Чехия', stadium: 'Вары Арена', logo: '🇨🇿💧' },
+        { name: 'Оскорп', city: 'Франция', stadium: 'Оскорп Парк', logo: '🇫🇷🦂' },
+        { name: 'Сантекс', city: 'США', stadium: 'Сантекс Филд', logo: '🇺🇸☀️' },
+        { name: 'Эльне', city: 'Франция', stadium: 'Эльне Гранд', logo: '🇫🇷🌊' },
+        { name: 'Брага', city: 'Португалия', stadium: 'Брага Мунисипал', logo: '🇵🇹🏰' },
+        { name: 'Грилфин', city: 'Канада', stadium: 'Грилфин Центр', logo: '🇨🇦🦅' },
+        { name: 'Бремен', city: 'Германия', stadium: 'Бремен Штадион', logo: '🇩🇪🏭' },
+        { name: 'Баку', city: 'Азербайджан', stadium: 'Баку Олимпик', logo: '🇦🇿🔥' },
+        { name: 'Ойрат', city: 'Казахстан', stadium: 'Ойрат Арена', logo: '🇰🇿🐎' },
+        { name: 'Нефрит', city: 'Норвегия', stadium: 'Нефрит Стэдиум', logo: '🇳🇴💚' },
+        { name: 'Версаль', city: 'Франция', stadium: 'Версаль Палас', logo: '🇫🇷👑' },
+        { name: 'Кароне', city: 'Италия', stadium: 'Кароне Колизей', logo: '🇮🇹🏛️' },
+        { name: 'Хайлендс', city: 'Шотландия', stadium: 'Хайлендс Граунд', logo: '🏴󠁧󠁢󠁳󠁣󠁴󠁿⛰️' },
+        { name: 'Фьелкриггер', city: 'Норвегия', stadium: 'Фьелкриггер Арена', logo: '🇳🇴⚔️' },
+        { name: 'Вайперс', city: 'Франция', stadium: 'Вайперс Нест', logo: '🇫🇷🐍' }
+      ];
+
+      let data = { competitions: [], clubs: [], players: [], matches: [], stats: [], transfers: [], schedule: [] };
+      let users = {};
+      let currentUser = null;
+
+      // Генерация жеребьёвки 38 туров (2 круга по 19)
+      function generateSchedule(clubIds) {
+        const teams = [...clubIds];
+        if (teams.length % 2 !== 0) teams.push(null); // если нечётное (у нас 20)
+        const n = teams.length;
+        const rounds = [];
+        const half = n / 2;
+        
+        for (let r = 0; r < n - 1; r++) {
+          const round = [];
+          for (let i = 0; i < half; i++) {
+            const home = teams[i];
+            const away = teams[n - 1 - i];
+            if (home && away) round.push({ home, away });
+          }
+          rounds.push(round);
+          // ротация
+          teams.splice(1, 0, teams.pop());
+        }
+        
+        // rounds содержит n-1 = 19 туров (каждый по 10 матчей)
+        const allMatches = [];
+        // Первый круг: туры 1-19
+        for (let i = 0; i < rounds.length; i++) {
+          rounds[i].forEach(m => {
+            allMatches.push({ round: i + 1, homeClubId: m.home, awayClubId: m.away });
+          });
+        }
+        // Второй круг: туры 20-38 (меняем хозяев)
+        for (let i = 0; i < rounds.length; i++) {
+          rounds[i].forEach(m => {
+            allMatches.push({ round: i + 20, homeClubId: m.away, awayClubId: m.home });
+          });
+        }
+        return allMatches;
+      }
+
+      function loadAll() {
+        const savedData = localStorage.getItem(STORAGE_DATA);
+        if (savedData) { try { data = JSON.parse(savedData); } catch(e) {} }
+        const savedUsers = localStorage.getItem(STORAGE_USERS);
+        if (savedUsers) { try { users = JSON.parse(savedUsers); } catch(e) {} }
+        
+        if (Object.keys(users).length === 0) {
+          users['admin'] = { password: 'admin123', isAdmin: true };
+          saveUsers();
+        }
+        
+        if (data.clubs.length === 0) {
+          data.clubs = presetClubs.map((c, i) => ({ id: 'club' + (i+1), ...c, logoDataUrl: '', coach: '' }));
+          data.competitions = [{ id: 'c1', name: 'FTCL Премьер-лига', season: '2026', description: 'Главный чемпионат лиги. 20 клубов, 38 туров.' }];
+          
+          // Генерируем жеребьёвку
+          const clubIds = data.clubs.map(c => c.id);
+          const schedule = generateSchedule(clubIds);
+          data.matches = schedule.map((m, i) => ({
+            id: 'm' + (i+1),
+            competitionId: 'c1',
+            round: m.round,
+            homeClubId: m.homeClubId,
+            awayClubId: m.awayClubId,
+            played: false,
+            homeScore: 0,
+            awayScore: 0
+          }));
+          data.stats = [];
+          saveData();
+        }
+        
+        const session = localStorage.getItem(STORAGE_SESSION);
+        if (session && users[session]) currentUser = session;
+      }
+
+      function saveData() { localStorage.setItem(STORAGE_DATA, JSON.stringify(data)); }
+      function saveUsers() { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+      function isAdmin() { return currentUser && users[currentUser] && users[currentUser].isAdmin === true; }
+      function getClubName(id) { const c = data.clubs.find(x => x.id === id); return c ? c.name : '—'; }
+      function getPlayerName(id) { const p = data.players.find(x => x.id === id); return p ? p.name : '—'; }
+      function getCompName(id) { const c = data.competitions.find(x => x.id === id); return c ? c.name : '—'; }
+      function getFlag(country) { return flags[country] || ''; }
+      function genId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6); }
+
+      function showMainApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        updateHeader(); renderAll(); setupTabs();
+      }
+      function showAuth() {
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('authError').style.display = 'none';
+      }
+      function updateHeader() {
+        document.getElementById('headerUsername').textContent = currentUser || 'Гость';
+        document.getElementById('headerAvatar').textContent = currentUser ? currentUser[0].toUpperCase() : '?';
+        const badge = document.getElementById('roleBadge');
+        badge.textContent = isAdmin() ? 'Админ' : 'Гость';
+        badge.className = 'role-badge ' + (isAdmin() ? 'role-admin' : 'role-guest');
+      }
+      function setupTabs() {
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+          tab.onclick = function() {
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(this.dataset.tab).classList.add('active');
+          };
+        });
+      }
+
+      function renderClubLogo(club) {
+        if (club.logoDataUrl) return `<img src="${club.logoDataUrl}" class="club-logo-img" alt="${club.name}">`;
+        return `<div class="club-logo-placeholder">${club.logo || '⚽'}</div>`;
+      }
+
+      function renderPlayerPhoto(player) {
+        if (player.photoDataUrl) return `<img src="${player.photoDataUrl}" class="player-photo" alt="${player.name}">`;
+        return `<div class="player-photo-placeholder">${player.position === 'Вратарь' ? '🧤' : '👤'}</div>`;
+      }
+
+      function renderCompetitions() {
+        const p = document.getElementById('competitions');
+        let h = `<div class="section-header"><h2>🏆 Чемпионаты</h2>${isAdmin()?'<button class="btn btn-accent btn-sm" id="addComp">+ Создать</button>':''}</div>`;
+        if (!data.competitions.length) h += '<div class="empty-state">Нет чемпионатов</div>';
+        else {
+          h += '<div class="cards-grid">';
+          data.competitions.forEach(c => {
+            const matchCount = data.matches.filter(m => m.competitionId === c.id).length;
+            h += `<div class="card"><div class="card-header"><h3>${c.name}</h3><span class="badge badge-blue">${c.season}</span></div>
+              <p>${c.description||''}</p><p>Матчей: ${matchCount}</p>
+              ${isAdmin()?`<div class="card-actions"><button class="btn btn-outline btn-xs" data-edit="comp" data-id="${c.id}">✎</button><button class="btn btn-danger btn-xs" data-delete="comp" data-id="${c.id}">🗑</button></div>`:''}</div>`;
+          });
+          h += '</div>';
+        }
+        p.innerHTML = h;
+      }
+
+      function renderClubs() {
+        const p = document.getElementById('clubs');
+        let h = `<div class="section-header"><h2>⚽ Клубы (${data.clubs.length})</h2>${isAdmin()?'<button class="btn btn-accent btn-sm" id="addClub">+ Клуб</button>':''}</div>`;
+        if (!data.clubs.length) h += '<div class="empty-state">Нет клубов</div>';
+        else {
+          h += '<div class="cards-grid">';
+          data.clubs.forEach(c => {
+            h += `<div class="card"><div style="display:flex; align-items:center; gap:0.8rem; margin-bottom:0.8rem;">
+              ${renderClubLogo(c)}<div><h3>${getFlag(c.city)} ${c.name}</h3><p style="font-size:0.8rem;">${c.city}</p></div></div>
+              <p>🏟️ ${c.stadium||'—'}</p>
+              ${isAdmin()?`<div class="card-actions"><button class="btn btn-outline btn-xs" data-edit="club" data-id="${c.id}">✎</button>
+              <button class="btn btn-outline btn-xs" data-upload-logo="${c.id}">🖼️ Лого</button>
+              <button class="btn btn-danger btn-xs" data-delete="club" data-id="${c.id}">🗑</button></div>`:''}</div>`;
+          });
+          h += '</div>';
+        }
+        p.innerHTML = h;
+      }
+
+      function renderPlayers() {
+        const p = document.getElementById('players');
+        let h = `<div class="section-header"><h2>👤 Игроки</h2>${isAdmin()?'<button class="btn btn-accent btn-sm" id="addPlayer">+ Игрок</button>':''}</div>`;
+        if (!data.players.length) h += '<div class="empty-state">Нет игроков</div>';
+        else {
+          h += '<div class="table-wrap"><table><thead><tr><th></th><th>Имя</th><th>Клуб</th><th>Позиция</th><th>№</th><th>Возраст</th>'+(isAdmin()?'<th></th>':'')+'</tr></thead><tbody>';
+          data.players.forEach(pl => {
+            const club = data.clubs.find(c => c.id === pl.clubId);
+            h += `<tr><td>${renderPlayerPhoto(pl)}</td><td><strong>${pl.name}</strong></td>
+              <td><span class="badge badge-blue">${getFlag(club?.city||'')} ${getClubName(pl.clubId)}</span></td>
+              <td>${pl.position||'—'}</td><td>${pl.number||'—'}</td><td>${pl.age||'—'}</td>
+              ${isAdmin()?`<td><button class="btn btn-outline btn-xs" data-edit="player" data-id="${pl.id}">✎</button>
+              <button class="btn btn-outline btn-xs" data-upload-photo="${pl.id}">📷</button>
+              <button class="btn btn-danger btn-xs" data-delete="player" data-id="${pl.id}">🗑</button></td>`:''}</tr>`;
+          });
+          h += '</tbody></table></div>';
+        }
+        p.innerHTML = h;
+      }
+
+      function renderMatches() {
+        const p = document.getElementById('matches');
+        // Группируем по турам
+        const tours = {};
+        data.matches.forEach(m => {
+          const key = m.round || '?';
+          if (!tours[key]) tours[key] = [];
+          tours[key].push(m);
+        });
+        const sortedTours = Object.keys(tours).sort((a,b) => parseInt(a) - parseInt(b));
+        
+        let h = `<div class="section-header"><h2>📊 Матчи (${data.matches.length} / 38 туров)</h2></div>`;
+        if (!data.matches.length) h += '<div class="empty-state">Нет матчей</div>';
+        else {
+          sortedTours.forEach(tour => {
+            h += `<div style="margin-bottom:1.5rem;"><h3 style="margin-bottom:0.8rem; color:var(--primary);">Тур ${tour}</h3>
+              <div class="cards-grid">`;
+            tours[tour].forEach(m => {
+              const score = m.played ? `${m.homeScore}:${m.awayScore}` : '—';
+              const status = m.played ? '<span class="badge badge-green">✓</span>' : '<span class="badge badge-yellow">Ожид.</span>';
+              h += `<div class="card" style="padding:0.8rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-weight:500;">${getClubName(m.homeClubId)}</span>
+                  <span style="font-weight:700; font-size:1.1rem; margin:0 0.5rem;">${score}</span>
+                  <span style="font-weight:500;">${getClubName(m.awayClubId)}</span>
+                  ${status}
+                </div>
+                ${isAdmin()?`<div class="card-actions" style="margin-top:0.5rem;">
+                  <button class="btn btn-outline btn-xs" data-edit="match" data-id="${m.id}">✎ Счёт и стат.</button>
+                  <button class="btn btn-danger btn-xs" data-delete="match" data-id="${m.id}">🗑</button>
+                </div>`:''}
+              </div>`;
+            });
+            h += '</div></div>';
+          });
+        }
+        p.innerHTML = h;
+      }
+
+      function renderTops() {
+        const p = document.getElementById('tops');
+        const agg = {};
+        data.stats.forEach(s => {
+          if (!agg[s.playerId]) agg[s.playerId] = { goals:0, assists:0, tackles:0, saves:0, yellowCards:0, redCards:0 };
+          agg[s.playerId].goals += (s.goals||0);
+          agg[s.playerId].assists += (s.assists||0);
+          agg[s.playerId].tackles += (s.tackles||0);
+          agg[s.playerId].saves += (s.saves||0);
+          agg[s.playerId].yellowCards += (s.yellowCards||0);
+          agg[s.playerId].redCards += (s.redCards||0);
+        });
+        const players = Object.entries(agg).map(([id, s]) => ({ playerId: id, ...s }));
+        
+        function topList(title, list, key, emoji) {
+          let h = `<div style="background:var(--surface); border-radius:var(--radius); padding:1rem; border:1px solid var(--border);">
+            <h4 style="margin-bottom:0.8rem;">${emoji} ${title}</h4>`;
+          if (!list.length) h += '<p style="color:var(--text-secondary);">Нет данных</p>';
+          else list.forEach((item, i) => {
+            const rc = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+            const player = data.players.find(x=>x.id===item.playerId);
+            h += `<div class="top-item"><span class="top-rank ${rc}">${i+1}</span>
+              ${player ? renderPlayerPhoto(player) : '<div class="player-photo-placeholder">👤</div>'}
+              <span style="flex:1;"><strong>${getPlayerName(item.playerId)}</strong> <span style="color:var(--text-secondary);font-size:0.8rem;">${getClubName(player?.clubId)}</span></span>
+              <span class="badge ${i<3?'badge-gold':'badge-blue'}">${item[key]}</span></div>`;
+          });
+          return h + '</div>';
+        }
+
+        let h = `<div class="section-header"><h2>🏅 Топы лиги</h2></div><div class="cards-grid">`;
+        h += topList('Бомбардиры', [...players].sort((a,b)=>b.goals-a.goals).slice(0,10), 'goals', '⚽');
+        h += topList('Ассистенты', [...players].sort((a,b)=>b.assists-a.assists).slice(0,10), 'assists', '🎯');
+        h += topList('Отборы', [...players].sort((a,b)=>b.tackles-a.tackles).slice(0,10), 'tackles', '🛡️');
+        h += topList('Сейвы', [...players].sort((a,b)=>b.saves-a.saves).slice(0,10), 'saves', '🧤');
+        h += topList('Жёлтые карточки', [...players].sort((a,b)=>b.yellowCards-a.yellowCards).slice(0,10), 'yellowCards', '🟨');
+        h += topList('Красные карточки', [...players].sort((a,b)=>b.redCards-a.redCards).slice(0,10), 'redCards', '🟥');
+        h += '</div>';
+        p.innerHTML = h;
+      }
+
+      function renderTransfers() {
+        const p = document.getElementById('transfers');
+        let h = `<div class="section-header"><h2>🔄 Трансферы</h2>${isAdmin()?'<button class="btn btn-accent btn-sm" id="addTransfer">+ Трансфер</button>':''}</div>`;
+        if (!data.transfers.length) h += '<div class="empty-state">Нет трансферов</div>';
+        else {
+          h += '<div class="cards-grid">';
+          data.transfers.forEach(t => {
+            h += `<div class="card"><div class="card-header"><h3>${getPlayerName(t.playerId)}</h3><span class="badge badge-green">${t.status}</span></div>
+              <p>Из: <strong>${getClubName(t.fromClubId)}</strong> → В: <strong>${getClubName(t.toClubId)}</strong></p>
+              <p>${t.date} ${t.fee?'· '+t.fee:''}</p>
+              ${isAdmin()?`<div class="card-actions"><button class="btn btn-outline btn-xs" data-edit="transfer" data-id="${t.id}">✎</button><button class="btn btn-danger btn-xs" data-delete="transfer" data-id="${t.id}">🗑</button></div>`:''}</div>`;
+          });
+          h += '</div>';
+        }
+        p.innerHTML = h;
+      }
+
+      function renderSchedule() {
+        const p = document.getElementById('schedule');
+        let h = `<div class="section-header"><h2>📅 Расписание</h2>${isAdmin()?'<button class="btn btn-accent btn-sm" id="addSchedule">+ Матч</button>':''}</div>`;
+        if (!data.schedule.length) h += '<div class="empty-state">Пусто</div>';
+        else {
+          h += '<div class="table-wrap"><table><thead><tr><th>Матч</th><th>Дата</th><th>Время</th><th>Место</th><th>Судья</th>'+(isAdmin()?'<th></th>':'')+'</tr></thead><tbody>';
+          data.schedule.forEach(sch => {
+            const m = data.matches.find(x=>x.id===sch.matchId);
+            h += `<tr><td>${m?`${getClubName(m.homeClubId)} vs ${getClubName(m.awayClubId)}`:'?'}</td><td>${sch.date}</td><td>${sch.time}</td><td>${sch.location||'—'}</td><td>${sch.referee||'—'}</td>
+              ${isAdmin()?`<td><button class="btn btn-outline btn-xs" data-edit="schedule" data-id="${sch.id}">✎</button> <button class="btn btn-danger btn-xs" data-delete="schedule" data-id="${sch.id}">🗑</button></td>`:''}</tr>`;
+          });
+          h += '</tbody></table></div>';
+        }
+        p.innerHTML = h;
+      }
+
+      function renderAdmins() {
+        const p = document.getElementById('admins');
+        let h = `<div class="section-header"><h2>⚙️ Управление</h2></div><div class="cards-grid">`;
+        for (const [u, info] of Object.entries(users)) {
+          h += `<div class="card"><div class="card-header"><h3>${u}</h3><span class="role-badge ${info.isAdmin?'role-admin':'role-guest'}">${info.isAdmin?'Админ':'Гость'}</span></div>
+            ${isAdmin()&&u!==currentUser?`<button class="btn btn-warning btn-xs" data-toggle-admin="${u}">${info.isAdmin?'Разжаловать':'Сделать админом'}</button>`:''}</div>`;
+        }
+        h += '</div>';
+        if (isAdmin()) {
+          h += `<div style="margin-top:1rem; padding:1rem; background:var(--border-light); border-radius:var(--radius);">
+            <button class="btn btn-danger btn-sm" id="resetAll">⚠️ Сброс</button>
+            <button class="btn btn-outline btn-sm" id="exportData" style="margin-left:0.5rem;">📋 Экспорт</button>
+            <button class="btn btn-accent btn-sm" id="regenerateMatches" style="margin-left:0.5rem;">🔄 Пережеребить</button></div>`;
+        }
+        p.innerHTML = h;
+      }
+
+      function renderAll() {
+        renderCompetitions(); renderClubs(); renderPlayers();
+        renderMatches(); renderTops(); renderTransfers();
+        renderSchedule(); renderAdmins();
+      }
+
+      function showModal(title, fields, onSubmit) {
+        const overlay = document.getElementById('modalOverlay');
+        const content = document.getElementById('modalContent');
+        let h = `<h3>${title}</h3>`;
+        fields.forEach(f => {
+          if (f.type === 'select') {
+            h += `<div class="form-group"><label>${f.label}</label><select id="field_${f.name}">${f.options.map(o => `<option value="${o.value}" ${o.selected?'selected':''}>${o.text}</option>`).join('')}</select></div>`;
+          } else if (f.type === 'checkbox') {
+            h += `<div class="form-group"><label><input type="checkbox" id="field_${f.name}" ${f.value?'checked':''}> ${f.label}</label></div>`;
+          } else if (f.type === 'html') {
+            h += f.value;
+          } else {
+            h += `<div class="form-group"><label>${f.label}</label><input type="${f.type||'text'}" id="field_${f.name}" value="${f.value||''}" placeholder="${f.placeholder||''}"></div>`;
+          }
+        });
+        h += `<div class="form-actions"><button class="btn btn-outline btn-sm" id="modalCancel">Отмена</button><button class="btn btn-primary btn-sm" id="modalSubmit">💾 Сохранить</button></div>`;
+        content.innerHTML = h;
+        overlay.classList.remove('hidden');
+        document.getElementById('modalCancel').onclick = () => overlay.classList.add('hidden');
+        document.getElementById('modalSubmit').onclick = () => {
+          const result = {};
+          fields.filter(f => f.type !== 'html').forEach(f => {
+            const el = document.getElementById('field_'+f.name);
+            if (!el) return;
+            result[f.name] = f.type === 'checkbox' ? el.checked : el.value;
+          });
+          onSubmit(result);
+          overlay.classList.add('hidden');
+        };
+      }
+
+      function handleAuth() {
+        const u = document.getElementById('authUsername').value.trim();
+        const p = document.getElementById('authPassword').value.trim();
+        const err = document.getElementById('authError');
+        err.style.display = 'none';
+        if (!u) { err.textContent = 'Введите имя'; err.style.display = 'block'; return false; }
+        if (!p) { err.textContent = 'Введите пароль'; err.style.display = 'block'; return false; }
+        return true;
+      }
+
+      document.getElementById('authLoginBtn').onclick = () => {
+        if (!handleAuth()) return;
+        const u = document.getElementById('authUsername').value.trim();
+        const p = document.getElementById('authPassword').value.trim();
+        if (users[u] && users[u].password === p) {
+          currentUser = u;
+          localStorage.setItem(STORAGE_SESSION, currentUser);
+          updateHeader(); showMainApp();
+        } else {
+          document.getElementById('authError').textContent = 'Неверное имя или пароль';
+          document.getElementById('authError').style.display = 'block';
+        }
+      };
+
+      document.getElementById('authRegisterBtn').onclick = () => {
+        if (!handleAuth()) return;
+        const u = document.getElementById('authUsername').value.trim();
+        const p = document.getElementById('authPassword').value.trim();
+        if (users[u]) { document.getElementById('authError').textContent = 'Пользователь уже существует'; document.getElementById('authError').style.display = 'block'; return; }
+        users[u] = { password: p, isAdmin: false };
+        saveUsers();
+        currentUser = u;
+        localStorage.setItem(STORAGE_SESSION, currentUser);
+        updateHeader(); showMainApp();
+      };
+
+      document.getElementById('logoutBtn').onclick = () => {
+        currentUser = null;
+        localStorage.removeItem(STORAGE_SESSION);
+        updateHeader(); showAuth();
+      };
+
+      function uploadImage(callback) {
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = 'image/*';
+        input.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => callback(ev.target.result);
+          reader.readAsDataURL(file);
+        };
+        input.click();
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+
+        if (btn.id === 'resetAll' && isAdmin()) {
+          if (confirm('⚠️ Сбросить все данные?')) {
+            localStorage.removeItem(STORAGE_DATA); localStorage.removeItem(STORAGE_USERS);
+            localStorage.removeItem(STORAGE_SESSION); location.reload();
+          }
+          return;
+        }
+        if (btn.id === 'exportData' && isAdmin()) {
+          const blob = new Blob([JSON.stringify({data, users}, null, 2)], {type:'application/json'});
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ftcl_backup.json'; a.click();
+          return;
+        }
+        if (btn.id === 'regenerateMatches' && isAdmin()) {
+          if (!confirm('Пережеребить все матчи? Текущие результаты и статистика будут удалены.')) return;
+          const clubIds = data.clubs.map(c => c.id);
+          const schedule = generateSchedule(clubIds);
+          data.matches = schedule.map((m, i) => ({
+            id: 'm' + (i+1), competitionId: 'c1', round: m.round,
+            homeClubId: m.homeClubId, awayClubId: m.awayClubId,
+            played: false, homeScore: 0, awayScore: 0
+          }));
+          data.stats = [];
+          saveData(); renderAll();
+          return;
+        }
+        if (btn.dataset.toggleAdmin && isAdmin()) {
+          const u = btn.dataset.toggleAdmin;
+          if (users[u]) { users[u].isAdmin = !users[u].isAdmin; saveUsers(); renderAll(); }
+          return;
+        }
+        if (btn.dataset.uploadLogo && isAdmin()) {
+          const clubId = btn.dataset.uploadLogo;
+          uploadImage(dataUrl => {
+            const club = data.clubs.find(c => c.id === clubId);
+            if (club) { club.logoDataUrl = dataUrl; saveData(); renderAll(); }
+          });
+          return;
+        }
+        if (btn.dataset.uploadPhoto && isAdmin()) {
+          const playerId = btn.dataset.uploadPhoto;
+          uploadImage(dataUrl => {
+            const player = data.players.find(p => p.id === playerId);
+            if (player) { player.photoDataUrl = dataUrl; saveData(); renderAll(); }
+          });
+          return;
+        }
+
+        if (!isAdmin()) return;
+
+        if (btn.id === 'addComp') {
+          showModal('Создать чемпионат', [
+            {name:'name', label:'Название'}, {name:'season', label:'Сезон', value:'2026'}, {name:'description', label:'Описание', type:'textarea'}
+          ], res => { data.competitions.push({id:genId(), ...res}); saveData(); renderAll(); });
+        }
+        else if (btn.id === 'addClub') {
+          showModal('Добавить клуб', [
+            {name:'name', label:'Название'}, {name:'city', label:'Страна'}, {name:'stadium', label:'Стадион'},
+            {name:'logo', label:'Эмодзи-лого', placeholder:'⚽'}
+          ], res => { data.clubs.push({id:genId(), ...res, logoDataUrl:'', coach:''}); saveData(); renderAll(); });
+        }
+        else if (btn.id === 'addPlayer') {
+          showModal('Добавить игрока', [
+            {name:'name', label:'Имя'}, {name:'clubId', label:'Клуб', type:'select', options:data.clubs.map(c=>({value:c.id, text:c.name}))},
+            {name:'position', label:'Позиция'}, {name:'number', label:'Номер', type:'number'}, {name:'age', label:'Возраст', type:'number'}
+          ], res => { data.players.push({id:genId(), ...res, number:parseInt(res.number)||null, age:parseInt(res.age)||null, photoDataUrl:''}); saveData(); renderAll(); });
+        }
+        else if (btn.id === 'addMatch') {
+          showModal('Добавить матч', [
+            {name:'competitionId', label:'Чемпионат', type:'select', options:data.competitions.map(c=>({value:c.id, text:c.name}))},
+            {name:'round', label:'Тур', placeholder:'1'}, {name:'homeClubId', label:'Хозяева', type:'select', options:data.clubs.map(c=>({value:c.id, text:c.name}))},
+            {name:'awayClubId', label:'Гости', type:'select', options:data.clubs.map(c=>({value:c.id, text:c.name}))},
+            {name:'played', label:'Сыгран', type:'checkbox'}, {name:'homeScore', label:'Счёт хозяев', type:'number', value:'0'}, {name:'awayScore', label:'Счёт гостей', type:'number', value:'0'}
+          ], res => { data.matches.push({id:genId(), ...res, homeScore:parseInt(res.homeScore)||0, awayScore:parseInt(res.awayScore)||0}); saveData(); renderAll(); });
+        }
+        else if (btn.id === 'addTransfer') {
+          showModal('Трансфер', [
+            {name:'playerId', label:'Игрок', type:'select', options:data.players.map(p=>({value:p.id, text:p.name}))},
+            {name:'fromClubId', label:'Из', type:'select', options:data.clubs.map(c=>({value:c.id, text:c.name}))},
+            {name:'toClubId', label:'В', type:'select', options:data.clubs.map(c=>({value:c.id, text:c.name}))},
+            {name:'date', label:'Дата', type:'date', value:new Date().toISOString().split('T')[0]}, {name:'fee', label:'Сумма'}, {name:'status', label:'Статус', value:'completed'}
+          ], res => { data.transfers.push({id:genId(), ...res}); saveData(); renderAll(); });
+        }
+        else if (btn.id === 'addSchedule') {
+          showModal('Расписание', [
+            {name:'matchId', label:'Матч', type:'select', options:data.matches.map(m=>({value:m.id, text:`Тур ${m.round}: ${getClubName(m.homeClubId)} vs ${getClubName(m.awayClubId)}`}))},
+            {name:'date', label:'Дата', type:'date'}, {name:'time', label:'Время', type:'time', value:'18:00'},
+            {name:'location', label:'Место'}, {name:'referee', label:'Судья'}
+          ], res => { data.schedule.push({id:genId(), ...res}); saveData(); renderAll(); });
+        }
+
+        const delType = btn.dataset.delete;
+        if (delType && btn.dataset.id) {
+          if (!confirm('Удалить?')) return;
+          const map = {comp:'competitions', club:'clubs', player:'players', match:'matches', stat:'stats', transfer:'transfers', schedule:'schedule'};
+          if (map[delType]) { data[map[delType]] = data[map[delType]].filter(x => x.id !== btn.dataset.id); saveData(); renderAll(); }
+        }
+
+        const editType = btn.dataset.edit;
+        if (editType && btn.dataset.id) {
+          const id = btn.dataset.id;
+          if (editType === 'comp') { const c = data.competitions.find(x=>x.id===id); if(c) showModal('Чемпионат', [{name:'name',label:'Название',value:c.name},{name:'season',label:'Сезон',value:c.season},{name:'description',label:'Описание',type:'textarea',value:c.description||''}], res=>{Object.assign(c,res);saveData();renderAll();}); }
+          else if (editType === 'club') { const c = data.clubs.find(x=>x.id===id); if(c) showModal('Клуб', [{name:'name',label:'Название',value:c.name},{name:'city',label:'Страна',value:c.city},{name:'stadium',label:'Стадион',value:c.stadium||''},{name:'logo',label:'Эмодзи-лого',value:c.logo||''}], res=>{Object.assign(c,res);saveData();renderAll();}); }
+          else if (editType === 'player') { const pl = data.players.find(x=>x.id===id); if(pl) showModal('Игрок', [{name:'name',label:'Имя',value:pl.name},{name:'clubId',label:'Клуб',type:'select',options:data.clubs.map(c=>({value:c.id,text:c.name,selected:c.id===pl.clubId}))},{name:'position',label:'Позиция',value:pl.position||''},{name:'number',label:'Номер',type:'number',value:pl.number||''},{name:'age',label:'Возраст',type:'number',value:pl.age||''}], res=>{Object.assign(pl,{...res,number:parseInt(res.number)||null,age:parseInt(res.age)||null});saveData();renderAll();}); }
+          else if (editType === 'match') {
+            const m = data.matches.find(x=>x.id===id);
+            if (!m) return;
+            // Получаем существующую статистику для этого матча
+            const matchStats = data.stats.filter(s => s.matchId === id);
+            // Собираем поля для статистики игроков
+            const statFields = [];
+            const homeClubPlayers = data.players.filter(p => p.clubId === m.homeClubId);
+            const awayClubPlayers = data.players.filter(p => p.clubId === m.awayClubId);
+            const allMatchPlayers = [...homeClubPlayers, ...awayClubPlayers];
+            
+            let statHtml = '';
+            if (allMatchPlayers.length > 0) {
+              statHtml += '<div class="stat-edit-section"><h4>📈 Статистика игроков за матч</h4>';
+              allMatchPlayers.forEach(player => {
+                const existingStat = matchStats.find(s => s.playerId === player.id);
+                statHtml += `<div style="margin-bottom:1rem; padding:0.8rem; background:white; border-radius:0.5rem; border:1px solid var(--border);">
+                  <strong style="display:block; margin-bottom:0.5rem;">${player.name} (${getClubName(player.clubId)})</strong>
+                  <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0;"><label>Голы</label><input type="number" id="field_stat_goals_${player.id}" value="${existingStat?.goals||0}" style="padding:0.4rem;"></div>
+                    <div class="form-group" style="margin-bottom:0;"><label>Ассисты</label><input type="number" id="field_stat_assists_${player.id}" value="${existingStat?.assists||0}" style="padding:0.4rem;"></div>
+                    <div class="form-group" style="margin-bottom:0;"><label>Отборы</label><input type="number" id="field_stat_tackles_${player.id}" value="${existingStat?.tackles||0}" style="padding:0.4rem;"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group" style="margin-bottom:0;"><label>Сейвы</label><input type="number" id="field_stat_saves_${player.id}" value="${existingStat?.saves||0}" style="padding:0.4rem;"></div>
+                    <div class="form-group" style="margin-bottom:0;"><label>🟨 ЖК</label><input type="number" id="field_stat_yellow_${player.id}" value="${existingStat?.yellowCards||0}" style="padding:0.4rem;"></div>
+                    <div class="form-group" style="margin-bottom:0;"><label>🟥 КК</label><input type="number" id="field_stat_red_${player.id}" value="${existingStat?.redCards||0}" style="padding:0.4rem;"></div>
+                  </div>
+                </div>`;
+              });
+              statHtml += '</div>';
+            }
+
+            showModal('Редактировать матч', [
+              {name:'round', label:'Тур', value:m.round||''},
+              {name:'homeScore', label:`Голы ${getClubName(m.homeClubId)}`, type:'number', value:m.homeScore||0},
+              {name:'awayScore', label:`Голы ${getClubName(m.awayClubId)}`, type:'number', value:m.awayScore||0},
+              {name:'played', label:'Матч сыгран', type:'checkbox', value:m.played},
+              {name:'_statSection', label:'', type:'html', value:statHtml}
+            ], res => {
+              Object.assign(m, {
+                round: res.round,
+                homeScore: parseInt(res.homeScore) || 0,
+                awayScore: parseInt(res.awayScore) || 0,
+                played: res.played
+              });
+              
+              // Сохраняем статистику
+              allMatchPlayers.forEach(player => {
+                const goals = parseInt(document.getElementById('field_stat_goals_'+player.id)?.value) || 0;
+                const assists = parseInt(document.getElementById('field_stat_assists_'+player.id)?.value) || 0;
+                const tackles = parseInt(document.getElementById('field_stat_tackles_'+player.id)?.value) || 0;
+                const saves = parseInt(document.getElementById('field_stat_saves_'+player.id)?.value) || 0;
+                const yellow = parseInt(document.getElementById('field_stat_yellow_'+player.id)?.value) || 0;
+                const red = parseInt(document.getElementById('field_stat_red_'+player.id)?.value) || 0;
+                
+                let existingStat = data.stats.find(s => s.playerId === player.id && s.matchId === id);
+                if (existingStat) {
+                  Object.assign(existingStat, { goals, assists, tackles, saves, yellowCards: yellow, redCards: red });
+                } else if (goals || assists || tackles || saves || yellow || red) {
+                  data.stats.push({ id: genId(), playerId: player.id, matchId: id, goals, assists, tackles, saves, yellowCards: yellow, redCards: red });
+                }
+              });
+              
+              saveData(); renderAll();
+            });
+          }
+          else if (editType === 'transfer') { const t = data.transfers.find(x=>x.id===id); if(t) showModal('Трансфер', [{name:'date',label:'Дата',type:'date',value:t.date},{name:'fee',label:'Сумма',value:t.fee||''},{name:'status',label:'Статус',value:t.status}], res=>{Object.assign(t,res);saveData();renderAll();}); }
+          else if (editType === 'schedule') { const s = data.schedule.find(x=>x.id===id); if(s) showModal('Расписание', [{name:'date',label:'Дата',type:'date',value:s.date},{name:'time',label:'Время',type:'time',value:s.time},{name:'location',label:'Место',value:s.location||''},{name:'referee',label:'Судья',value:s.referee||''}], res=>{Object.assign(s,res);saveData();renderAll();}); }
+        }
+      });
+
+      loadAll();
+      if (currentUser && users[currentUser]) { showMainApp(); }
+      else { currentUser = null; localStorage.removeItem(STORAGE_SESSION); showAuth(); }
+      updateHeader();
+    });
+  </script>
+</body>
+</html>
